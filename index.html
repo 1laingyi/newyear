@@ -89,12 +89,41 @@
   .lantern.l2{right:4.5vmin;animation-delay:-2.4s;}
   @keyframes sway{from{-webkit-transform:rotate(-4deg);transform:rotate(-4deg)}to{-webkit-transform:rotate(4deg);transform:rotate(4deg)}}
 
-  /* ---- 顶部小字 ---- */
-  .eyebrow{
-    font-size:3.6vmin;line-height:1;
-    color:rgba(255,226,168,.72);
-    letter-spacing:.34em;text-indent:.34em;
-    margin-bottom:5vmin;
+  /* ---- 最后 8 秒：一个大数字 + 一句大字 ---- */
+  .finale{
+    width:100%;display:none;
+    -webkit-flex-direction:column;flex-direction:column;
+    -webkit-box-align:center;-webkit-align-items:center;align-items:center;
+  }
+  .finale.show{display:-webkit-box;display:-webkit-flex;display:flex;}
+  .finale-line{
+    min-height:22vmin;
+    display:-webkit-box;display:-webkit-flex;display:flex;
+    -webkit-box-align:center;-webkit-align-items:center;align-items:center;
+    -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;
+    max-width:86vmin;
+    font-size:7.6vmin;font-weight:700;line-height:1.42;
+    letter-spacing:.04em;color:#ffd76e;text-align:center;
+    text-shadow:0 0 2.8vmin rgba(255,180,80,.62), 0 0 8vmin rgba(255,100,40,.45);
+  }
+  .finale-line span{display:inline-block;animation:lineIn .6s cubic-bezier(.2,1.3,.4,1) both;}
+  @keyframes lineIn{
+    from{opacity:0;-webkit-transform:translateY(.45em) scale(.9);transform:translateY(.45em) scale(.9)}
+    to{opacity:1;-webkit-transform:translateY(0) scale(1);transform:translateY(0) scale(1)}
+  }
+  .finale-num{
+    font-family:"DIN Alternate","Helvetica Neue",Impact,"Arial Black","PingFang SC",sans-serif;
+    font-size:26vmin;line-height:.92;font-weight:900;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#fffdf2 0%,#ffe9a8 26%,#ffc849 52%,#f2951f 78%,#ff7a2f 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    text-shadow:0 0 1.4vmin rgba(255,225,150,.5), 0 0 4.5vmin rgba(255,140,50,.45);
+  }
+  .finale-num.pop{animation:numPop .5s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes numPop{
+    0%{-webkit-transform:scale(1.22);transform:scale(1.22)}
+    100%{-webkit-transform:scale(1);transform:scale(1)}
   }
 
   /* ---- 倒计时 ---- */
@@ -102,7 +131,10 @@
   .cd-lead{
     font-size:4.4vmin;color:rgba(255,240,214,.62);
     letter-spacing:.12em;margin-bottom:3.4vmin;
+    max-height:9vmin;overflow:hidden;
+    transition:max-height .5s ease, opacity .42s ease, margin-bottom .5s ease;
   }
+  .countdown.finale .cd-lead{max-height:0;opacity:0;margin-bottom:0;}
   .cd-row{
     width:100%;max-width:88vmin;display:-webkit-box;display:-webkit-flex;display:flex;
     -webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end;
@@ -219,6 +251,51 @@
     z-index:30;
   }
   .toast.show{opacity:1;-webkit-transform:translate(-50%,0);transform:translate(-50%,0);}
+
+  /* ---- 烟花伴随祝福语 ---- */
+  #wishes{
+    position:absolute;top:0;left:0;right:0;bottom:0;
+    pointer-events:none;overflow:hidden;
+  }
+  .wish{
+    position:absolute;
+    -webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);
+    font-size:6.6vmin;font-weight:700;line-height:1.12;
+    letter-spacing:.14em;text-indent:.14em;
+    white-space:nowrap;opacity:0;
+    will-change:transform,opacity;
+    animation:wishPop 2.4s cubic-bezier(.18,.9,.3,1) forwards;
+  }
+  @keyframes wishPop{
+    0%{opacity:0;-webkit-transform:translate(-50%,-50%) scale(.66);transform:translate(-50%,-50%) scale(.66)}
+    16%{opacity:1;-webkit-transform:translate(-50%,-50%) scale(1.09);transform:translate(-50%,-50%) scale(1.09)}
+    28%{opacity:1;-webkit-transform:translate(-50%,-50%) scale(1);transform:translate(-50%,-50%) scale(1)}
+    68%{opacity:1}
+    100%{opacity:0;-webkit-transform:translate(-50%,-82%) scale(1);transform:translate(-50%,-82%) scale(1)}
+  }
+
+  /* ---- 跨年转场 ---- */
+  #flash{
+    position:absolute;top:0;left:0;right:0;bottom:0;
+    pointer-events:none;z-index:40;opacity:0;
+    background:radial-gradient(circle at 50% 42%, #ffffff 0%, #fffefb 42%, #fff8ea 72%, #fff1d8 100%);
+  }
+  #flash.on{animation:flashBurst .92s cubic-bezier(.3,.6,.3,1) forwards;}
+  @keyframes flashBurst{0%{opacity:0}20%{opacity:1}38%{opacity:1}100%{opacity:0}}
+
+  #shock{
+    position:absolute;left:50%;top:42%;
+    width:8vmin;height:8vmin;margin:-4vmin 0 0 -4vmin;
+    border-radius:50%;border:.7vmin solid rgba(255,224,150,.95);
+    box-shadow:0 0 6vmin rgba(255,190,90,.65), inset 0 0 4vmin rgba(255,210,120,.45);
+    opacity:0;pointer-events:none;z-index:39;
+  }
+  #shock.on{animation:shockRing 1.15s cubic-bezier(.1,.75,.25,1) forwards;}
+  @keyframes shockRing{
+    0%{opacity:0;-webkit-transform:scale(.15);transform:scale(.15)}
+    10%{opacity:1}
+    100%{opacity:0;-webkit-transform:scale(26);transform:scale(26)}
+  }
 </style>
 </head>
 <body>
@@ -226,12 +303,16 @@
   <canvas id="stars"></canvas>
   <canvas id="fx"></canvas>
   <div id="vignette"></div>
+  <div id="wishes"></div>
 
   <div class="stage">
     <div class="lantern l1"><div class="cord"></div><div class="cap top"></div><div class="body"><i></i></div><div class="cap bot"></div><div class="tassel"></div></div>
     <div class="lantern l2"><div class="cord"></div><div class="cap top"></div><div class="body"><i></i></div><div class="cap bot"></div><div class="tassel"></div></div>
 
-    <div class="eyebrow" id="eyebrow">一 元 复 始 · 万 象 更 新</div>
+    <div class="finale" id="finale">
+      <div class="finale-line" id="finaleLine"></div>
+      <div class="finale-num" id="finaleNum"></div>
+    </div>
 
     <div class="countdown" id="countdown">
       <div class="cd-lead">距 2027 还有</div>
@@ -252,6 +333,8 @@
     <div class="hint" id="hint">轻点屏幕，放一朵烟花</div>
   </div>
 
+  <div id="shock"></div>
+  <div id="flash"></div>
   <div id="sound"></div>
   <div class="toast" id="toast">在微信里点右上角「···」→「在浏览器打开」，可全屏无干扰</div>
 
@@ -265,9 +348,11 @@
 
   var Q = new URLSearchParams(location.search);
   var forcedParty = Q.has('now');                       // ?now       直接看跨年效果
+  var forcedFinale = Q.has('finale');                   // ?finale    看最后 9 秒收尾 + 转场
   var targetRaw = Q.get('t') || DEFAULT_TARGET;
   var TARGET = new Date(targetRaw).getTime();
   if (isNaN(TARGET)) TARGET = new Date(DEFAULT_TARGET).getTime();
+  if (forcedFinale) { forcedParty = false; TARGET = Date.now() + 8150; }
 
   var UA = navigator.userAgent;
   var IS_WX = /MicroMessenger/i.test(UA);
@@ -416,13 +501,13 @@
 
   function rand(a, b) { return a + Math.random() * (b - a); }
 
-  function launch(tx, ty, burstNow) {
+  function launch(tx, ty, burstNow, withWish) {
     var hueSet = PALETTE[(Math.random() * PALETTE.length) | 0];
     var x = tx == null ? rand(W * 0.16, W * 0.84) : tx;
     var y = ty == null ? rand(H * 0.08, H * 0.26) : ty;
 
     if (burstNow) {
-      burst(x, y, hueSet, 1);
+      burst(x, y, hueSet, 1, withWish);
       return;
     }
     rockets.push({
@@ -432,11 +517,12 @@
       vy: -rand(9.5, 12.5) * S,
       hueSet: hueSet,
       t: 0,
-      ty: y
+      ty: y,
+      wish: !!withWish
     });
   }
 
-  function burst(x, y, hueSet, power) {
+  function burst(x, y, hueSet, power, withWish) {
     var count = Math.round((IS_MOBILE ? 132 : 176) * power);
     if (parts.length > MAXP) count = Math.round(count * 0.5);
 
@@ -481,6 +567,8 @@
 
     var vol = Math.min(0.16, 0.07 + power * 0.05) * (y / H + 0.45);
     boom(vol);
+
+    if (withWish) spawnWish(x, y);
   }
 
   function step(dt) {
@@ -507,7 +595,7 @@
       fctx.stroke();
 
       if (r.y <= r.ty || r.vy >= -0.6 || r.t > 160) {
-        burst(r.x, r.y, r.hueSet, 1);
+        burst(r.x, r.y, r.hueSet, 1, r.wish);
         rockets.splice(i, 1);
       }
     }
@@ -555,6 +643,95 @@
     }
   }
 
+  /* ---------- 烟花伴随祝福语 ---------- */
+  var wishLayer = document.getElementById('wishes');
+  var BLESSINGS = ['新年快乐', '身体健康', '学业进步', '万事如意', '心想事成', '平安顺遂',
+                   '笑口常开', '前程似锦', '财源广进', '岁岁平安', '喜乐无忧', '步步高升'];
+  var WISH_STYLES = [
+    ['#fff5d6', 'rgba(255,201,111,.95)', 'rgba(255,140,50,.55)'],
+    ['#ffe6a8', 'rgba(255,180,80,.95)',  'rgba(255,120,40,.55)'],
+    ['#ffe2f2', 'rgba(255,152,202,.90)', 'rgba(255,110,160,.50)'],
+    ['#e0fbff', 'rgba(152,230,255,.90)', 'rgba(90,200,255,.50)'],
+    ['#ffeae0', 'rgba(255,172,122,.95)', 'rgba(255,110,60,.55)'],
+    ['#f0ffe4', 'rgba(190,240,150,.90)', 'rgba(140,215,90,.50)']
+  ];
+  var lastWishIdx = -1;
+  var wishAlive = 0;
+  var activeWishes = [];
+
+  function wishHits(px, py, w, h) {
+    for (var i = 0; i < activeWishes.length; i++) {
+      var a = activeWishes[i];
+      if (Math.abs(a.x - px) < (a.w + w) / 2 + 10 &&
+          Math.abs(a.y - py) < (a.h + h) / 2 + 8) return true;
+    }
+    return false;
+  }
+
+  function spawnWish(x, y) {
+    if (wishAlive >= 4) return;
+    var i;
+    do { i = (Math.random() * BLESSINGS.length) | 0; } while (i === lastWishIdx);
+    lastWishIdx = i;
+
+    var st = WISH_STYLES[(Math.random() * WISH_STYLES.length) | 0];
+    var el = document.createElement('div');
+    el.className = 'wish';
+    el.textContent = BLESSINGS[i];
+    el.style.color = st[0];
+    el.style.textShadow = '0 0 1.6vmin ' + st[1] + ', 0 0 4.6vmin ' + st[2];
+
+    el.style.left = '0px';
+    el.style.top = '0px';
+    wishLayer.appendChild(el);
+
+    var w = el.offsetWidth, h = el.offsetHeight;
+    var half = w / 2 + 6;
+    var px = Math.min(Math.max(x, half), W - half);
+
+    // 往上找空位，避免两条祝福语叠在一起看不清
+    var baseY = Math.min(Math.max(y, H * 0.10), H * 0.30);
+    var py = baseY;
+    for (var t = 0; t < 6; t++) {
+      var cand = baseY - t * (h + 10);
+      if (cand < H * 0.055 + h / 2) break;
+      if (!wishHits(px, cand, w, h)) { py = cand; break; }
+    }
+
+    el.style.left = px + 'px';
+    el.style.top = py + 'px';
+
+    var rec = { x: px, y: py, w: w, h: h };
+    activeWishes.push(rec);
+
+    wishAlive++;
+    setTimeout(function () {
+      wishAlive--;
+      var k = activeWishes.indexOf(rec);
+      if (k >= 0) activeWishes.splice(k, 1);
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 2500);
+  }
+
+  /* ---------- 跨年转场：白光炸开 -> 2027 ---------- */
+  var flashEl = document.getElementById('flash');
+  var shockEl = document.getElementById('shock');
+
+  function playTransition(done) {
+    burst(W * 0.50, H * 0.40, PALETTE[1], 1.7);
+    setTimeout(function () { burst(W * 0.22, H * 0.30, PALETTE[0], 1.2); }, 80);
+    setTimeout(function () { burst(W * 0.78, H * 0.32, PALETTE[2], 1.2); }, 150);
+
+    flashEl.className = 'on';
+    shockEl.className = 'on';
+
+    setTimeout(function () { done && done(); }, 340);
+    setTimeout(function () {
+      flashEl.className = '';
+      shockEl.className = '';
+    }, 1250);
+  }
+
   /* ---------- 主循环 ---------- */
   var last = 0;
   var autoTimer = 1400;
@@ -574,9 +751,11 @@
       if (partyMode) {
         var n = Math.random() < 0.28 ? 2 : 1;
         for (var i = 0; i < n; i++) {
-          setTimeout(function () { launch(null, null, false); }, i * 130);
+          setTimeout(function () { launch(null, null, false, true); }, i * 130);
         }
         autoTimer = rand(420, 1050);
+      } else if (finaleStarted) {
+        autoTimer = 600;
       } else {
         launch(null, null, false);
         autoTimer = rand(1300, 2400);
@@ -617,7 +796,9 @@
   var elS = document.getElementById('cdS');
   var elCountdown = document.getElementById('countdown');
   var elParty = document.getElementById('party');
-  var elEyebrow = document.getElementById('eyebrow');
+  var elFinale = document.getElementById('finale');
+  var finaleLine = document.getElementById('finaleLine');
+  var finaleNum = document.getElementById('finaleNum');
   var elHint = document.getElementById('hint');
   var partyText = document.getElementById('partyText');
 
@@ -637,27 +818,86 @@
   function enterParty(byClock) {
     if (entered) return;
     entered = true;
-    partyMode = true;
-    autoTimer = 260;
-    elCountdown.className = 'countdown hidden';
-    elParty.className = 'party';
-    elEyebrow.style.display = 'none';
-    elHint.textContent = '轻点屏幕，继续放烟花';
-    buildPartyText();
+    autoTimer = 300;
 
-    if (byClock) {
-      chime();
-      setTimeout(function () { launch(W * 0.5, H * 0.3, true); }, 120);
-      setTimeout(function () { launch(W * 0.26, H * 0.36, true); }, 620);
-      setTimeout(function () { launch(W * 0.74, H * 0.34, true); }, 900);
-      setTimeout(function () { launch(W * 0.5, H * 0.24, true); }, 1350);
-      if (navigator.vibrate) { try { navigator.vibrate([18, 60, 26]); } catch (e) {} }
-    }
+    if (byClock) chime();
+    if (navigator.vibrate) { try { navigator.vibrate([18, 60, 26]); } catch (e) {} }
+
+    playTransition(function () {
+      partyMode = true;
+      elCountdown.className = 'countdown hidden';
+      elParty.className = 'party';
+      elFinale.className = 'finale';
+      elHint.textContent = '轻点屏幕，继续放烟花';
+      buildPartyText();
+    });
+  }
+
+  var finaleStarted = false;
+  var finaleSec = -1;
+  var zeroShown = false;
+
+  var FINALE_LINES = {
+    3: '新年快到了',
+    2: '准备好迎接新一年的<br>挑战吗？',
+    1: '那就让我们一起<br>庆祝新年的到来吧！'
+  };
+
+  function setFinaleNum(n) {
+    if (finaleNum.textContent === String(n)) return;
+    finaleNum.textContent = String(n);
+    finaleNum.className = 'finale-num';
+    void finaleNum.offsetWidth;
+    finaleNum.className = 'finale-num pop';
+  }
+
+  function setFinaleLine(txt) {
+    finaleLine.innerHTML = '<span>' + txt + '</span>';
+  }
+
+  // 最后 8 秒：四格收起来，只留一个大数字，从 8 倒数
+  function startFinale() {
+    if (finaleStarted) return;
+    finaleStarted = true;
+
+    elCountdown.className = 'countdown hidden';
+    elFinale.className = 'finale show';
+    finaleLine.innerHTML = '';
+
+    var s = Math.min(8, Math.max(1, Math.ceil((TARGET - Date.now()) / 1000)));
+    finaleSec = s;
+    setFinaleNum(s);
+
+    burst(W * 0.50, H * 0.200, PALETTE[1], 1.35);
+    setTimeout(function () { burst(W * 0.20, H * 0.160, PALETTE[0], 0.85); }, 260);
+    setTimeout(function () { burst(W * 0.80, H * 0.175, PALETTE[2], 0.85); }, 430);
+    chime();
+  }
+
+  function updateFinale(diff) {
+    var s = Math.max(0, Math.ceil(diff / 1000));
+    if (s === finaleSec) return;
+    finaleSec = s;
+    setFinaleNum(s);
+    if (FINALE_LINES[s]) setFinaleLine(FINALE_LINES[s]);
   }
 
   function tickCountdown() {
     var diff = TARGET - Date.now();
-    if (diff <= 0) { enterParty(true); return; }
+
+    if (diff <= 0) {
+      if (!finaleStarted) { enterParty(true); return; }
+      if (!zeroShown) {
+        zeroShown = true;
+        finaleSec = 0;
+        setFinaleNum(0);
+        setTimeout(function () { enterParty(true); }, 550);   // 0 定住一会儿再炸
+      }
+      return;
+    }
+
+    if (!finaleStarted && diff <= 8000) startFinale();
+    if (finaleStarted) { updateFinale(diff); return; }
     var total = Math.floor(diff / 1000);
     var d = Math.floor(total / 86400);
     total -= d * 86400;
@@ -690,14 +930,9 @@
 
   if (forcedParty || TARGET - Date.now() <= 0) {
     enterParty(false);
-    setTimeout(function () {
-      launch(W * 0.5, H * 0.3, true);
-      setTimeout(function () { launch(W * 0.28, H * 0.38, true); }, 520);
-      setTimeout(function () { launch(W * 0.72, H * 0.36, true); }, 860);
-    }, 420);
   } else {
     tickCountdown();
-    setInterval(tickCountdown, 400);
+    setInterval(tickCountdown, 120);
   }
 
   if (IS_WX) {
