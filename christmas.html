@@ -21,7 +21,7 @@
   #ui{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;}
 
   #greet{
-    position:absolute;left:0;right:0;top:7vh;text-align:center;
+    position:absolute;left:0;right:0;top:5.5vh;text-align:center;
     opacity:0;transition:opacity 1.6s ease;
   }
   #greet .l1{
@@ -29,7 +29,7 @@
     color:#ffd9ea;text-shadow:0 0 18px rgba(255,120,180,.55);
   }
   #greet .l2{
-    display:block;margin-top:1.2vh;font-size:9.6vmin;font-weight:700;letter-spacing:.1em;
+    display:block;margin-top:1.2vh;font-size:min(9.6vmin,76px);font-weight:700;letter-spacing:.1em;
     color:#ffc2df;
     text-shadow:0 0 12px rgba(255,150,200,.75), 0 0 42px rgba(255,90,160,.55);
   }
@@ -116,7 +116,6 @@
   var stars = [];
   var crystals = [];
   var sparks = [];    // 爆炸飞出的碎屑
-  var bandPath = [];  // 缎带路径（画线用）
   var helix = [];     // 环绕圣诞树的螺旋线
 
   var NDUST = (window.innerWidth * window.innerHeight > 420000) ? 2600 : 2000;
@@ -125,7 +124,7 @@
 
   function buildTargets() {
     dust.length = 0; heart.length = 0; stars.length = 0;
-    bands.length = 0; bandPath.length = 0;
+    bands.length = 0;
 
     // --- 星尘填满树体 ---
     var i, t, hw, x, y;
@@ -141,7 +140,7 @@
     helix.length = 0;
     var TURNS = 4.6, HN2 = 240, j2, tt2, ang2, rr2, hx2, hy2;
     for (j2 = 0; j2 <= HN2; j2++) {
-      tt2 = j2 / HN2;
+      tt2 = 1 - j2 / HN2;
       ang2 = Math.PI * 0.5 + TURNS * TAU * tt2;
       rr2 = hwAt(tt2) * 1.03;
       helix.push([cx + Math.cos(ang2) * rr2, treeTop + (treeBot - treeTop) * tt2]);
@@ -182,7 +181,6 @@
   var state = 0;        // 0 待机 1 已下雪 2 成型中 3 完成
   var T = 0;            // 炸开后的秒数
   var boxA = 1, boxS = 1;
-  var ribbonA = 0;
   var helixA = 0;
   var heartA = 0;
   var total = 0;
@@ -456,7 +454,7 @@
           ctx.beginPath();
           ctx.moveTo(helix[0][0], helix[0][1]);
           for (var hi3 = 1; hi3 <= HN3; hi3++) ctx.lineTo(helix[hi3][0], helix[hi3][1]);
-          ctx.strokeStyle = 'rgba(255,208,234,' + passA[hp3].toFixed(2) + ')';
+          ctx.strokeStyle = 'rgba(255,190,226,' + passA[hp3].toFixed(2) + ')';
           ctx.lineWidth = passW[hp3];
           ctx.lineJoin = 'round';
           ctx.lineCap = 'round';
@@ -630,7 +628,19 @@
   buildTargets();
   window.addEventListener('resize', function () {
     layout(); buildTargets();
+    if (state >= 2) snapAll();
   });
+
+  function snapAll() {
+    var sets = [dust, bands, heart], i, j, arr, q;
+    for (i = 0; i < sets.length; i++) {
+      arr = sets[i];
+      for (j = 0; j < arr.length; j++) {
+        q = arr[j];
+        q.mode = 3; q.x = q.tx; q.y = q.ty;
+      }
+    }
+  }
   requestAnimationFrame(frame);
 
   // ?play 自动播放，便于预览
