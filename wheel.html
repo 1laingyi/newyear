@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta name="theme-color" content="#fff3e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>真心话大冒险 · 转盘</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;width:100%;overflow:hidden;}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    color:#111;
+    background:
+      radial-gradient(circle at 12% 6%, rgba(255,186,222,.62), transparent 44%),
+      radial-gradient(circle at 88% 2%, rgba(168,216,255,.68), transparent 44%),
+      radial-gradient(circle at 50% 104%, rgba(255,236,170,.62), transparent 56%),
+      linear-gradient(180deg,#fffaf2 0%,#ffeef6 52%,#eaf3ff 100%);
+    display:flex;flex-direction:column;align-items:center;
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-user-select:none;user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    overflow:hidden;
+  }
+
+  #result{
+    flex:0 0 auto;
+    width:100%;max-width:700px;
+    min-height:34vh;
+    padding:20px 18px 10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+  }
+  #tag{
+    display:inline-block;
+    font-size:17px;font-weight:800;line-height:1;
+    letter-spacing:.18em;text-indent:.18em;
+    padding:8px 20px;border-radius:999px;color:#fff;
+    background:linear-gradient(135deg,#7b61ff,#5b8def);
+    box-shadow:0 3px 10px rgba(91,141,239,.35);
+    margin-bottom:12px;
+    white-space:nowrap;
+    transition:background .25s ease, box-shadow .25s ease;
+  }
+  #tag.idle{background:linear-gradient(135deg,#8a63ff,#ff6fa5);box-shadow:0 3px 10px rgba(255,111,165,.35);}
+  #tag.dare{background:linear-gradient(135deg,#ff7b54,#ff4d6d);box-shadow:0 3px 10px rgba(255,77,109,.35);}
+  #text{
+    font-weight:900;color:#0a0a0a;
+    line-height:1.28;letter-spacing:.01em;
+    word-break:break-word;
+    font-size:34px;
+    text-shadow:0 1px 0 rgba(255,255,255,.5);
+  }
+  #text.pop{animation:pop .3s cubic-bezier(.2,1.4,.4,1) both;}
+  @keyframes pop{
+    0%{transform:scale(.86);opacity:.25}
+    100%{transform:scale(1);opacity:1}
+  }
+
+  #wheelWrap{
+    position:relative;
+    flex:0 0 auto;
+    width:300px;height:300px;
+    margin:auto 0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #wheel{
+    display:block;width:100%;height:100%;
+    border-radius:50%;
+    box-shadow:0 0 0 5px #fff, 0 0 0 9px #ffd166, 0 16px 36px rgba(120,60,0,.28);
+    transform:rotate(0deg);
+    will-change:transform;
+  }
+  #pointer{
+    position:absolute;left:50%;top:-3%;
+    width:12%;min-width:34px;
+    -webkit-transform:translateX(-50%);transform:translateX(-50%);
+    z-index:5;pointer-events:none;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.28));
+  }
+  #pointer svg{display:block;width:100%;height:auto;}
+  #spin{
+    position:absolute;left:50%;top:50%;
+    -webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);
+    width:23%;height:23%;
+    border:0;border-radius:50%;padding:0;
+    background:radial-gradient(circle at 35% 30%, #fff 0%, #ffe793 45%, #ffb52e 100%);
+    color:#6a2b00;font-weight:900;line-height:1;letter-spacing:.06em;text-indent:.06em;
+    font-family:inherit;font-size:24px;
+    cursor:pointer;z-index:6;
+    -webkit-appearance:none;appearance:none;
+    box-shadow:0 3px 10px rgba(90,40,0,.35), inset 0 2px 4px rgba(255,255,255,.95), inset 0 -4px 8px rgba(170,90,0,.28);
+    transition:transform .12s ease;
+  }
+  #spin:active{-webkit-transform:translate(-50%,-50%) scale(.94);transform:translate(-50%,-50%) scale(.94);}
+
+  #foot{
+    flex:0 0 auto;
+    margin-top:auto;
+    padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 12px);
+    font-size:12.5px;color:#7a6a8a;letter-spacing:.04em;text-align:center;
+    line-height:1.5;
+  }
+</style>
+</head>
+<body>
+  <header id="result">
+    <div id="tag" class="idle">真心话大冒险</div>
+    <div id="text">点一下转盘开始</div>
+  </header>
+
+  <div id="wheelWrap">
+    <canvas id="wheel"></canvas>
+    <div id="pointer">
+      <svg viewBox="0 0 40 52" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="20,50 3,6 37,6" fill="#ffffff"/>
+        <polygon points="20,43 9,10 31,10" fill="#ff3b5c"/>
+      </svg>
+    </div>
+    <button id="spin" type="button">转</button>
+  </div>
+
+  <footer id="foot">300 个选项 · 真心话 150 · 大冒险 150</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var ITEMS = [{"t":"dare","tx":"蒙眼尝一口食物，猜是什么。"},{"t":"dare","tx":"用眼线笔给左眼画一个烟熏妆。"},{"t":"dare","tx":"原地高抬腿20秒。"},{"t":"dare","tx":"用脚尖走路绕场一圈。"},{"t":"truth","tx":"你有没有在背后吐槽过老师或老板？"},{"t":"truth","tx":"你有没有被老师罚过？为什么？"},{"t":"dare","tx":"用口红给自己画一个夸张的嘴唇。"},{"t":"dare","tx":"在群聊里发一句“我要脱单了”。"},{"t":"dare","tx":"让在场的人帮你选一个动作并坚持30秒。"},{"t":"truth","tx":"你最近一次改头像是什么时候？为什么？"},{"t":"truth","tx":"你最舍不得删的一张照片是什么？"},{"t":"dare","tx":"模仿一位在场的人说话，直到被猜中。"},{"t":"truth","tx":"你最想拥有什么外貌上的改变？"},{"t":"truth","tx":"如果今晚可以做一个梦并且成真，你想做什么梦？"},{"t":"dare","tx":"用吸管喝一口水，不能发出声音。"},{"t":"dare","tx":"给一位好友发“你觉得我这个人怎么样？”"},{"t":"truth","tx":"你有没有为了一个人改变过自己？"},{"t":"truth","tx":"你最近一次对谁说过“下次一定”？"},{"t":"truth","tx":"你最近一次心动是什么时候？"},{"t":"truth","tx":"你有没有暗恋过自己的朋友？后来怎么样了？"},{"t":"truth","tx":"你有没有被当场抓包过？是什么事？"},{"t":"dare","tx":"做一个你最拿手的鬼脸。"},{"t":"truth","tx":"你是甜党和咸党？"},{"t":"truth","tx":"你在场的人里谁最像你的理想型？"},{"t":"truth","tx":"你有没有偷偷留着前任的东西？"},{"t":"truth","tx":"你最近一次被莫名戳中笑点是为什么？"},{"t":"truth","tx":"你做过最叛逆的事是什么？"},{"t":"dare","tx":"让在场的人选一个场景，你即兴演10秒。"},{"t":"truth","tx":"如果能回到过去，你最想改变哪件事？"},{"t":"truth","tx":"你最喜欢的数字是什么？"},{"t":"truth","tx":"你最近一次做噩梦梦到了什么？"},{"t":"truth","tx":"在场的人里，你最想和谁当室友？"},{"t":"dare","tx":"给一位好友发“如果我向你表白，你会答应吗？”"},{"t":"truth","tx":"你最喜欢的一位歌手是谁？"},{"t":"truth","tx":"你有没有在考试或工作中作弊过？"},{"t":"dare","tx":"模仿在场最亲近的人给自己发消息。"},{"t":"truth","tx":"你觉得你身上最吸引人的特质是什么？"},{"t":"dare","tx":"用身体写一个“福”字。"},{"t":"truth","tx":"你最近一次觉得“我长大了”是什么时候？"},{"t":"dare","tx":"让在场的人点一个人，你给TA捶背30秒。"},{"t":"dare","tx":"让在场的人给你编一个最丑的发型。"},{"t":"truth","tx":"你最近一次收到的最温暖的评价是什么？"},{"t":"dare","tx":"把一只袖子卷到头顶。"},{"t":"dare","tx":"对在场任意一人说一句土味情话。"},{"t":"truth","tx":"你最近一次觉得自己很笨是什么时候？"},{"t":"truth","tx":"你有没有喜欢过一个不该喜欢的人？"},{"t":"truth","tx":"你有什么小癖好？"},{"t":"truth","tx":"你有没有装病请过假？"},{"t":"dare","tx":"给一位好友发一条语音，说“今晚月色真美”。"},{"t":"truth","tx":"你收到过最心动的礼物是什么？"},{"t":"dare","tx":"模仿一个你最嫌弃的表情保持5秒。"},{"t":"truth","tx":"在场的人里，你觉得谁最有可能半夜发朋友圈？"},{"t":"truth","tx":"你最近一次帮别人做了什么事？"},{"t":"truth","tx":"你最讨厌别人对你说哪句话？"},{"t":"dare","tx":"大声说一句你听过最尴尬的土味情话。"},{"t":"truth","tx":"你有没有假装没看到消息？"},{"t":"truth","tx":"你手机里有没有一个最不想让父母看到的App？"},{"t":"dare","tx":"表演“在电梯里放屁”。"},{"t":"truth","tx":"你最想回到哪个时刻？"},{"t":"dare","tx":"和左边的人交换饮料喝一口。"},{"t":"truth","tx":"你曾经为了喜欢的人做过最疯狂的事是什么？"},{"t":"dare","tx":"让在场的人指定一位好友，给TA发“我想请你吃饭”。"},{"t":"dare","tx":"用反派的语气介绍自己。"},{"t":"truth","tx":"在场的人里，你觉得谁最有可能和你成为一辈子的朋友？"},{"t":"truth","tx":"你最近一次被误会是什么情况？"},{"t":"dare","tx":"表演“吃了一个超酸的柠檬”。"},{"t":"dare","tx":"让在场的人轮流说一个你的优点。"},{"t":"truth","tx":"在场的人里，你觉得谁最有可能被陌生人搭讪？"},{"t":"truth","tx":"你有没有在公共场合笑出声过？为什么？"},{"t":"dare","tx":"用反话夸在场一位朋友。"},{"t":"truth","tx":"在场的人里，你觉得谁最有可能成为大明星？"},{"t":"truth","tx":"你觉得自拍和别人拍你哪个更好看？"},{"t":"truth","tx":"你最近一次生气是因为什么？"},{"t":"dare","tx":"翻一个白眼保持5秒。"},{"t":"dare","tx":"把头发全部扎起来露出额头。"},{"t":"dare","tx":"对一个人说一句你一直没说出口的话。"},{"t":"dare","tx":"原地蹦跳20下。"},{"t":"dare","tx":"让在场的人在你的额头上写一个字。"},{"t":"dare","tx":"给最近联系的人发一条“在吗”，等对方回复。"},{"t":"truth","tx":"你有没有后天学会的奇怪技能？"},{"t":"truth","tx":"你最想吐槽的老师或同事是谁？说特征就行。"},{"t":"dare","tx":"把头发弄乱并保持到游戏结束。"},{"t":"dare","tx":"表演“假装很冷”。"},{"t":"truth","tx":"你小时候最大的梦想是什么？"},{"t":"truth","tx":"你有没有给喜欢的人发过又撤回的消息？"},{"t":"dare","tx":"双手抱头做10个下蹲。"},{"t":"dare","tx":"让在场的人选一个人，你对他做鬼脸10秒。"},{"t":"dare","tx":"闭着眼睛喝一口水，猜猜是什么味道。"},{"t":"truth","tx":"你最近一次因为什么突然想哭？"},{"t":"dare","tx":"表演“接到诈骗电话”的对话。"},{"t":"dare","tx":"模仿一位在座者的表情包。"},{"t":"dare","tx":"用不同方言说“你好帅”三遍。"},{"t":"dare","tx":"给一位老朋友发一条问候消息。"},{"t":"truth","tx":"你手机里最不想被人看到的照片是什么？"},{"t":"truth","tx":"你最想改变自己的什么？"},{"t":"truth","tx":"你最近一次被感动是什么时候？"},{"t":"dare","tx":"让在场的人选一个人，给TA发“我们绝交吧”，然后马上解释。"},{"t":"dare","tx":"单脚站立30秒。"},{"t":"dare","tx":"牵右边人的手直到下一轮结束。"},{"t":"dare","tx":"模仿一位明星的招牌动作。"},{"t":"dare","tx":"把任意一句歌词唱成歌剧腔。"},{"t":"dare","tx":"喝由除了自己之外的人联手制作的“爱心饮料”。"},{"t":"truth","tx":"你最近一次被夸是什么时候？因为什么？"},{"t":"dare","tx":"在鼻尖上点一个红点，保留到游戏结束。"},{"t":"truth","tx":"你最讨厌别人在你面前做什么？"},{"t":"dare","tx":"模仿一只猫撒娇。"},{"t":"dare","tx":"让在场的人选三种调料混在一起，你闻一下。"},{"t":"dare","tx":"用最夸张的方式鞠躬。"},{"t":"truth","tx":"你收到过最难忘的一条消息是什么？"},{"t":"dare","tx":"表演“向喜欢的人表白被拒绝”。"},{"t":"truth","tx":"你睡觉前必做的一件事是什么？"},{"t":"dare","tx":"给全场表演一个比心并说一句祝福。"},{"t":"truth","tx":"你最想删除的一段记忆是什么？"},{"t":"truth","tx":"你最喜欢的放松方式是什么？"},{"t":"truth","tx":"如果被困在荒岛只能带三样东西，你带什么？"},{"t":"truth","tx":"你起床后第一件事是什么？"},{"t":"dare","tx":"戴上一个搞笑的头饰，围巾或帽子都行。"},{"t":"dare","tx":"用一句话形容今晚的心情。"},{"t":"dare","tx":"说出在场一个人身上你最佩服的地方。"},{"t":"dare","tx":"给一位好友发“我想你了”加一个爱心表情。"},{"t":"dare","tx":"学一个在场的人的口头禅，让其他人猜。"},{"t":"truth","tx":"在场的人里，你最想和谁一起做一件疯狂的事？"},{"t":"dare","tx":"表演一段广场舞。"},{"t":"truth","tx":"如果能和一个人共进晚餐，你选谁？"},{"t":"truth","tx":"如果中了一百万，你会怎么花？"},{"t":"truth","tx":"你上一次被拒绝是什么时候？怎么回应的？"},{"t":"truth","tx":"你最近一次感到骄傲的事是什么？"},{"t":"dare","tx":"表演“踩到狗屎”的瞬间。"},{"t":"truth","tx":"你在学校或公司最尴尬的事是什么？"},{"t":"dare","tx":"让在场的人轮流对你做一个表情，你要模仿出来。"},{"t":"truth","tx":"你最近单曲循环的歌是什么？"},{"t":"truth","tx":"你最讨厌在场哪一个人的一个习惯？"},{"t":"dare","tx":"和某一个人互换一件外套穿。"},{"t":"truth","tx":"你觉得“暧昧”是好事还是坏事？"},{"t":"dare","tx":"用奇怪的姿势走5步。"},{"t":"truth","tx":"你最近一次失眠是因为什么？"},{"t":"truth","tx":"你有没有一个很久没说的秘密？愿意透露一点吗？"},{"t":"truth","tx":"你有没有在背后说过在场某人的坏话？"},{"t":"dare","tx":"用唱歌的方式说一句自我介绍。"},{"t":"dare","tx":"保持“金鸡独立”姿势30秒。"},{"t":"truth","tx":"你有没有对在场的人撒过谎？"},{"t":"dare","tx":"说出一个你一直想对朋友说的谢谢。"},{"t":"truth","tx":"在场的人里，你最想听谁讲一个秘密？"},{"t":"truth","tx":"你一天玩手机大概多久？"},{"t":"truth","tx":"你曾经偷偷调查过谁？"},{"t":"truth","tx":"你最想删掉手机里哪一类内容？"},{"t":"truth","tx":"你最想拥有什么技能？"},{"t":"dare","tx":"让在场的人给你提一个缺点，你必须接受。"},{"t":"truth","tx":"你最近一次笑得肚子疼是因为什么？"},{"t":"dare","tx":"让在场的人选一个配饰戴在身上直到下一轮。"},{"t":"truth","tx":"你第一眼看人最注意哪里？"},{"t":"truth","tx":"如果你现在必须说一句最想说的话，会说什么？"},{"t":"truth","tx":"如果能变成一种动物，你会变成什么？"},{"t":"truth","tx":"你觉得自己毕业后会变成什么样的人？"},{"t":"truth","tx":"你想改掉自己哪个习惯？"},{"t":"dare","tx":"向在场一个人借一样东西戴在身上。"},{"t":"truth","tx":"你觉得现在的自己快乐吗？"},{"t":"dare","tx":"给一位好友发一个表情包，不许说话。"},{"t":"dare","tx":"说出一个你最近偷偷担心的事。"},{"t":"truth","tx":"你最后悔没坚持下来的事是什么？"},{"t":"dare","tx":"给微信列表第3个人发“你好帅”或“你好美”。"},{"t":"dare","tx":"闭上眼睛单脚站立20秒。"},{"t":"dare","tx":"给一位好友发一张自己现在的自拍，不许P图。"},{"t":"truth","tx":"你有没有脚踏两条船过，或者你身边有过？"},{"t":"truth","tx":"如果你能和过去的自己对话一分钟，会说什么？"},{"t":"truth","tx":"你最近一次做的小确幸是什么？"},{"t":"truth","tx":"你微信或QQ聊天列表置顶的第一个人是谁？为什么？"},{"t":"dare","tx":"含着水说一句话，不能喷出来。"},{"t":"truth","tx":"你的通讯录里谁的备注最特别？"},{"t":"truth","tx":"你有没有拒绝过别人的真心？怎么拒绝的？"},{"t":"truth","tx":"你最不想上的课或最讨厌的工作是什么？"},{"t":"dare","tx":"摸鼻子转五圈再走直线。"},{"t":"dare","tx":"用播音腔念一段绕口令。"},{"t":"dare","tx":"让在场的人指定一个词，你用30秒为它做广告。"},{"t":"dare","tx":"用嘴模仿一段绕口令发给好友。"},{"t":"dare","tx":"表演“被老师点名”。"},{"t":"truth","tx":"你会把秘密告诉在场的谁？"},{"t":"truth","tx":"你的头像有什么故事？"},{"t":"dare","tx":"对在场的人大声说“我最可爱”。"},{"t":"dare","tx":"摆一个表情包姿势并让全场拍照。"},{"t":"dare","tx":"学企鹅夹着气球走一圈。"},{"t":"dare","tx":"用最快的语速说一段绕口令。"},{"t":"truth","tx":"你有没有偷偷翻过别人的社交主页？"},{"t":"dare","tx":"给在场的人看一条你发过最尴尬的消息。"},{"t":"truth","tx":"你手机里最常联系的人是谁？"},{"t":"dare","tx":"喝一杯加了三样东西的饮料，由在场的人选。"},{"t":"dare","tx":"给一位好友发“下次一起去看海吧”。"},{"t":"truth","tx":"你手机里最贵的一笔消费记录是什么？"},{"t":"dare","tx":"从在场选一个人，对TA说“我最喜欢你这一点”并说出理由。"},{"t":"truth","tx":"你最近一次一个人吃火锅或看电影是什么时候？"},{"t":"truth","tx":"你一天最多洗几次头？"},{"t":"dare","tx":"模仿机器人走路绕场一圈。"},{"t":"dare","tx":"盲猜三种零食的味道，不能看。"},{"t":"truth","tx":"你毕业以后最想做什么？"},{"t":"dare","tx":"表演“被风吹乱了头发”。"},{"t":"dare","tx":"给在场每个人一句专属的祝福，不能重复。"},{"t":"truth","tx":"如果能变成另一个人一天，你想变成谁？"},{"t":"dare","tx":"用一只手把袜子脱下来。"},{"t":"dare","tx":"用最快的速度说10遍“我是最棒的”。"},{"t":"dare","tx":"表演“收到前任消息”的表情变化。"},{"t":"dare","tx":"说出自己最尴尬的一句口头禅。"},{"t":"dare","tx":"把外套反着穿。"},{"t":"truth","tx":"你最近一次熬夜是为了什么？"},{"t":"dare","tx":"表演“突然发现手机没电”。"},{"t":"truth","tx":"在场的人里，你觉得谁最有心事？"},{"t":"dare","tx":"做一个让人看不懂的舞蹈动作。"},{"t":"dare","tx":"在通讯录里任选一人发一条消息。"},{"t":"dare","tx":"让在场的人在你脸上画一笔。"},{"t":"truth","tx":"你最近一次哭是因为什么？"},{"t":"truth","tx":"你最喜欢什么样的告白方式？"},{"t":"dare","tx":"对左边的人说“我喜欢你”，直到对方回应。"},{"t":"truth","tx":"你手机相册里有多少张自拍？最近一张是什么时候？"},{"t":"dare","tx":"让在场的人投票选一个你最像的角色。"},{"t":"dare","tx":"做5个侧压腿。"},{"t":"truth","tx":"你最近一次说“我没事”其实有事是什么时候？"},{"t":"truth","tx":"如果只能再听一首歌，你选哪首？"},{"t":"dare","tx":"给一位从未聊过天的微信好友发个表情。"},{"t":"dare","tx":"表演一段即兴小品，角色由在场的人指定。"},{"t":"truth","tx":"你最近一次撒谎是什么时候？说了什么？"},{"t":"truth","tx":"在场的人里，你最想对谁说一句“谢谢你”？"},{"t":"truth","tx":"你最讨厌的穿搭是什么？"},{"t":"dare","tx":"用最嗲的声音说“哥哥好”或“姐姐好”。"},{"t":"truth","tx":"你最近一次熬夜到几点？在做什么？"},{"t":"truth","tx":"有没有一首歌一听就想起某个人？"},{"t":"dare","tx":"给最想联系的人发一条消息。"},{"t":"dare","tx":"在朋友圈发一条“今天是个好日子”并保留10分钟。"},{"t":"dare","tx":"吃一口最辣的东西，量力而行。"},{"t":"dare","tx":"和左边的人一起唱一句歌。"},{"t":"dare","tx":"学三种动物叫，不能重复。"},{"t":"dare","tx":"给一位好友连叫三声“哥哥”或“姐姐”。"},{"t":"dare","tx":"表演“假装睡着了”。"},{"t":"truth","tx":"你最想去哪里生活？"},{"t":"dare","tx":"用最凶的表情说“新年快乐”。"},{"t":"dare","tx":"用歌唱的方式回答任意问题。"},{"t":"truth","tx":"你觉得你身边的人最应该改变哪个习惯？"},{"t":"truth","tx":"在场的人里，你最不想和谁一起被困在电梯里？"},{"t":"dare","tx":"让在场的人用手机给你拍一张丑照。"},{"t":"dare","tx":"给一位好友发一张鬼脸照片。"},{"t":"dare","tx":"用一个最夸张的表情保持10秒。"},{"t":"truth","tx":"你手机相册最后一张照片是什么？给大家看看。"},{"t":"truth","tx":"如果十年后的你站在面前，你最想问什么？"},{"t":"truth","tx":"你在网上发过最尴尬的一条内容是什么？"},{"t":"truth","tx":"你最喜欢闻什么味道？"},{"t":"dare","tx":"给在场的人每人发一张表情包。"},{"t":"truth","tx":"你有没有做过一件自己很佩服自己的事？"},{"t":"truth","tx":"你有没有故意不理过某个人？"},{"t":"truth","tx":"你有没有和前任做过朋友？"},{"t":"dare","tx":"让全场轮流在你额头画一笔，最后拍照。"},{"t":"dare","tx":"让在场的人一起许一个愿。"},{"t":"dare","tx":"给在场的一位朋友说一句悄悄话。"},{"t":"truth","tx":"你喜欢猫还是狗？"},{"t":"truth","tx":"你最喜欢自己穿哪件衣服？"},{"t":"dare","tx":"和左边的人握手并夸TA一句。"},{"t":"truth","tx":"你能接受异地恋吗？"},{"t":"truth","tx":"你做过什么连父母都不知道的事？"},{"t":"dare","tx":"用鼻子嗅一下对方的饮料并猜出是什么。"},{"t":"truth","tx":"你用过的网名里最尴尬的是哪个？"},{"t":"dare","tx":"吃一颗糖，并用这颗糖讨好一个人。"},{"t":"dare","tx":"用最慢的速度吃一颗葡萄或零食。"},{"t":"truth","tx":"你最常用的表情包是哪一个？"},{"t":"truth","tx":"你有没有因为吃醋做过什么？"},{"t":"dare","tx":"用屁股写自己的名字。"},{"t":"dare","tx":"让右边的人帮你选一个人并给TA一个夸奖。"},{"t":"dare","tx":"表演喝醉后走路的样子。"},{"t":"truth","tx":"如果能隐身一天，你想做什么？"},{"t":"dare","tx":"表演“手机没电了”的绝望瞬间。"},{"t":"dare","tx":"用非常严肃的语气讲一个笑话。"},{"t":"truth","tx":"你最喜欢在场哪一个人的哪一点？"},{"t":"truth","tx":"你相信一见钟情还是日久生情？"},{"t":"dare","tx":"学一个电影角色的经典台词。"},{"t":"dare","tx":"让在场的人给你扎一个奇怪的发型。"},{"t":"truth","tx":"你最喜欢听的一首歌是什么？为什么？"},{"t":"dare","tx":"表演“第一次坐过山车”。"},{"t":"dare","tx":"给一位好友发一张自己闭眼的丑照。"},{"t":"truth","tx":"你最想去的城市是哪里？"},{"t":"dare","tx":"选一个人对视10秒不准笑。"},{"t":"dare","tx":"把绕口令说三遍，说错重来。"},{"t":"truth","tx":"你相信运气吗？最幸运的一次是什么？"},{"t":"dare","tx":"用慢动作表演跑步。"},{"t":"dare","tx":"给一位好友发“毕业了吗？”并继续聊三句。"},{"t":"truth","tx":"你有没有给某个人设置过专属铃声或备注？"},{"t":"truth","tx":"你有没有偷偷存过别人的照片？"},{"t":"truth","tx":"如果明天就是世界末日，你会做什么？"},{"t":"dare","tx":"表演“突然被表白”的表情。"},{"t":"dare","tx":"用下巴夹住一个勺子或纸30秒。"},{"t":"truth","tx":"你最佩服身边谁的哪项能力？"},{"t":"dare","tx":"表演一个“考试作弊被抓”的瞬间。"},{"t":"truth","tx":"你最近一次觉得丢脸但好笑的事是什么？"},{"t":"truth","tx":"如果只能保留一个朋友，你会选谁？"},{"t":"dare","tx":"让在场的人选一个表情，你学它。"},{"t":"dare","tx":"模仿一个自己最怕的人。"},{"t":"truth","tx":"你最喜欢什么季节？"},{"t":"truth","tx":"你最丢脸的一次表白或被表白经历是什么？"},{"t":"dare","tx":"给在场每个人倒一杯水或饮料。"},{"t":"dare","tx":"表演“电梯里遇到帅哥或美女”的内心戏。"},{"t":"truth","tx":"你有没有装作没看见过某个人？"},{"t":"truth","tx":"你最害怕失去什么？"},{"t":"truth","tx":"你有没有和朋友喜欢过同一个人？"},{"t":"truth","tx":"你有没有撤回过的消息？发的是什么？"},{"t":"truth","tx":"你有没有偷偷羡慕过身边的人？"}];
+  var N = ITEMS.length;
+  var STEP = 360 / N;
+
+  var wrap = document.getElementById('wheelWrap');
+  var canvas = document.getElementById('wheel');
+  var ctx = canvas.getContext('2d');
+  var tagEl = document.getElementById('tag');
+  var textEl = document.getElementById('text');
+  var hub = document.getElementById('spin');
+
+  var TRUTH_COLORS = ['#7b61ff','#5b8def','#4fc3f7','#9b5de5','#c77dff','#f15bb5','#00bbf9','#6c63ff'];
+  var DARE_COLORS  = ['#ff6b6b','#ff8e53','#ffb703','#fb8500','#ff4d6d','#ff7f50','#f77f00','#ff9f1c'];
+
+  var colors = new Array(N);
+  (function () {
+    var tc = 0, dc = 0;
+    for (var i = 0; i < N; i++) {
+      if (ITEMS[i].t === 'truth') colors[i] = TRUTH_COLORS[(tc++) % TRUTH_COLORS.length];
+      else colors[i] = DARE_COLORS[(dc++) % DARE_COLORS.length];
+    }
+  })();
+
+  var rotation = 0;
+  var spinning = false;
+  var lastIdx = -1;
+  var curLen = 8;
+
+  function drawWheel() {
+    var size = wrap.clientWidth;
+    if (!size) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    var R = size / 2;
+    var stepRad = Math.PI * 2 / N;
+    for (var i = 0; i < N; i++) {
+      var a0 = -Math.PI / 2 + i * stepRad;
+      var a1 = a0 + stepRad;
+      ctx.beginPath();
+      ctx.moveTo(R, R);
+      ctx.arc(R, R, R - 1, a0, a1 + 0.0014);
+      ctx.closePath();
+      ctx.fillStyle = colors[i];
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(R, R, R - 1, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(2, size * 0.008);
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.stroke();
+  }
+
+  function applyTextSize() {
+    var vw = window.innerWidth;
+    var base = Math.min(vw, 520);
+    var n = curLen;
+    var f = n <= 12 ? 0.095 : n <= 18 ? 0.086 : n <= 26 ? 0.075 : n <= 36 ? 0.065 : 0.058;
+    textEl.style.fontSize = Math.max(14, base * f).toFixed(1) + 'px';
+  }
+
+  function layout() {
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var s = Math.min(vw * 0.86, vh * 0.52, 560);
+    wrap.style.width = s + 'px';
+    wrap.style.height = s + 'px';
+    hub.style.fontSize = Math.max(16, s * 0.075).toFixed(1) + 'px';
+    applyTextSize();
+    drawWheel();
+  }
+
+  function showResult(idx) {
+    var it = ITEMS[idx];
+    tagEl.classList.remove('idle');
+    if (it.t === 'dare') tagEl.classList.add('dare');
+    else tagEl.classList.remove('dare');
+    tagEl.textContent = it.t === 'truth' ? '真 心 话' : '大 冒 险';
+    textEl.textContent = it.tx;
+    curLen = it.tx.length;
+    applyTextSize();
+    textEl.classList.remove('pop');
+    void textEl.offsetWidth;
+    textEl.classList.add('pop');
+    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
+  }
+
+  function spin() {
+    if (spinning) return;
+    spinning = true;
+    var idx;
+    do { idx = Math.floor(Math.random() * N); } while (idx === lastIdx && N > 1);
+    lastIdx = idx;
+
+    var targetMod = ((-(idx + 0.5) * STEP) % 360 + 360) % 360;
+    var currentMod = ((rotation % 360) + 360) % 360;
+    var delta = ((targetMod - currentMod) % 360 + 360) % 360;
+    var turns = 5 + Math.floor(Math.random() * 3);
+    var from = rotation;
+    var to = from + turns * 360 + delta;
+    var dur = 3900 + Math.random() * 900;
+    var t0 = performance.now();
+
+    function frame(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3.4);
+      rotation = from + (to - from) * e;
+      canvas.style.transform = 'rotate(' + rotation.toFixed(2) + 'deg)';
+      if (p < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        rotation = ((to % 360) + 360) % 360;
+        canvas.style.transform = 'rotate(' + rotation.toFixed(2) + 'deg)';
+        spinning = false;
+        showResult(idx);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  wrap.addEventListener('click', spin);
+  hub.addEventListener('click', function (e) { e.stopPropagation(); spin(); });
+
+  window.addEventListener('resize', layout);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', layout);
+  }
+  layout();
+})();
+</script>
+</body>
+</html>
